@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talent Tango Master</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: url('./background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+            color: #000;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #4338ca, #6d28d9);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px rgba(67, 56, 202, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header.hidden {
+            display: none;
+        }
+
+        header h1 {
+            font-size: 24px;
+        }
+
+        header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .home-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .home-btn:hover {
+            background: white;
+            color: #ff2d95;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info.hidden {
+            display: none;
+        }
+
+        .user-info p {
+            font-size: 12px;
+        }
+
+        .user-name {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .attempt-counter {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .login-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .login-modal.hidden {
+            display: none;
+        }
+
+        .login-modal.show {
+            display: flex;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            max-width: 400px;
+            width: 100%;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .login-box h2 {
+            color: #333;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 6px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            background: white;
+            color: #333;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23999' d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            cursor: pointer;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(90deg, #4338ca, #6d28d9);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 8px 20px rgba(67, 56, 202, 0.3);
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .container.hidden {
+            display: none;
+        }
+
+        .container h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .question {
+            margin-bottom: 24px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            border: 1px solid #eef2ff;
+            border-left: 6px solid #4338ca;
+            transition: transform 0.2s ease;
+        }
+
+        .question:hover {
+            transform: translateX(5px);
+            border-left-color: #6d28d9;
+        }
+
+        .question p {
+            font-weight: 700;
+            color: #0b1220;
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin: 8px 0;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        label:hover {
+            color: #4338ca;
+        }
+
+        label input[type="radio"] {
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #4338ca;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(90deg, #4338ca, #6d28d9);
+            color: white;
+            border: none;
+            font-size: 17px;
+            font-weight: 700;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 6px 20px rgba(67, 56, 202, 0.2);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+            box-shadow: 0 10px 30px rgba(67, 56, 202, 0.35);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            margin-top: 30px;
+        }
+
+        .result-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result-modal.show {
+            display: flex;
+        }
+
+        .result-box {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            max-width: 500px;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .result-box h2 {
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .result-box p {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .score {
+            font-size: 32px;
+            color: #4338ca;
+            font-weight: 800;
+            margin: 20px 0;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        #timerBox {
+            position: fixed;
+            top: 24px;
+            right: 32px;
+            z-index: 999;
+            font-size: 20px;
+            color: #ff2d95;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 10px 22px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(255, 45, 149, 0.10);
+            text-align: right;
+            border: 2px solid #ff2d95;
+        }
+
+        .result-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+        }
+
+        .retry-btn {
+            background: #667eea;
+            color: white;
+        }
+
+        .home-result-btn {
+            background: #ddd;
+            color: #333;
+        }
+
+        /* Admin Panel */
+        .admin-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .admin-modal.show {
+            display: flex;
+        }
+
+        .admin-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 900px;
+            width: 90%;
+            margin: 20px auto;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .admin-panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .admin-close {
+            float: right;
+            font-size: 28px;
+            font-weight: 700;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .admin-close:hover {
+            color: #333;
+        }
+
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .admin-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 700;
+            border-radius: 6px 6px 0 0;
+        }
+
+        .admin-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            color: #333;
+        }
+
+        .admin-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .answer-correct {
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        .answer-wrong {
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        .admin-no-data {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+
+        /* Response Modal */
+        .response-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 2001;
+            justify-content: center;
+            align-items: center;
+            overflow-y: auto;
+        }
+
+        .response-modal.show {
+            display: flex;
+        }
+
+        .response-panel {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 1000px;
+            width: 90%;
+            margin: 20px auto;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .response-close {
+            float: right;
+            font-size: 28px;
+            font-weight: 700;
+            color: #999;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .response-close:hover {
+            color: #333;
+        }
+
+        .response-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .response-header h2 {
+            color: #333;
+            margin-bottom: 16px;
+        }
+
+        .student-info-box {
+            background: #f3f4f6;
+            padding: 16px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .student-info-box p {
+            color: #555;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .student-info-box strong {
+            color: #333;
+        }
+
+        .response-body {
+            margin: 20px 0;
+        }
+
+        .question-analysis {
+            padding: 20px;
+            margin-bottom: 16px;
+            border-radius: 8px;
+            border-left: 5px solid;
+            background: #fafafa;
+        }
+
+        .question-analysis.correct {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .question-analysis.wrong {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .question-analysis h3 {
+            color: #333;
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .question-text {
+            color: #555;
+            font-size: 15px;
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        .question-analysis p {
+            color: #666;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .answer-correct {
+            color: #10b981;
+            font-weight: 700;
+        }
+
+        .answer-wrong {
+            color: #ef4444;
+            font-weight: 700;
+        }
+
+        .result-badge {
+            margin-top: 12px;
+        }
+
+        .badge-correct {
+            display: inline-block;
+            background: #10b981;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .badge-wrong {
+            display: inline-block;
+            background: #ef4444;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .response-footer {
+            text-align: right;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            margin-top: 20px;
+        }
+
+        .close-response-btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .close-response-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .response-btn {
+            background: #667eea;
+            color: white;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .response-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Welcome Page */
+        .welcome-page {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .welcome-title {
+            font-size: 48px;
+            font-weight: 700;
+            color: #4338ca;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            margin-bottom: 20px;
+            animation: slideInUp 0.5s ease-out;
+        }
+
+        .welcome-subtitle {
+            font-size: 20px;
+            color: #4b5563;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            margin-bottom: 30px;
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .welcome-image {
+            max-width: 500px;
+            width: 90%;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .welcome-btn {
+            padding: 14px 40px;
+            background: linear-gradient(90deg, #ff7a18, #ff2d95);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 16px rgba(255, 45, 149, 0.15);
+            animation: slideInUp 0.7s ease-out;
+        }
+
+        .welcome-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 45, 149, 0.25);
+        }
+
+        .welcome-page.hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Instruction Modal -->
+    <div id="instructionModal" class="login-modal">
+        <div class="login-box">
+            <h2>Instructions</h2>
+            <p style="font-size:16px; margin-bottom:18px; text-align:left;">
+                The test consists of 45 questions from Numerical Ability, Reasoning, and Verbal Ability.<br>
+                Each question carries 1 mark.<br>
+                A penalty of 0.5 mark will be deducted for every 4 incorrect answers.<br>
+                A minimum of 50% marks is required to qualify.<br>
+                <strong>All the best!</strong>
+            </p>
+            <p style="color:#ff2d95; font-size:15px;">Please read the instructions carefully. The quiz will begin
+                automatically.</p>
+        </div>
+    </div>
+
+    <!-- Welcome Page -->
+    <div id="welcomePage" class="welcome-page">
+        <h1 class="welcome-title">Welcome to Talent Tango Puzzle Master</h1>
+        <p class="welcome-subtitle">Test Your Mental Ability & Problem-Solving Skills</p>
+        <img src="./sonstoneimage.png" alt="Sunstone" class="welcome-image">
+        <button class="welcome-btn" onclick="showStudentLogin()">👤 Student Login</button>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div id="adminLoginModal" class="login-modal">
+        <div class="login-box">
+            <h2>Admin Access</h2>
+            <form onsubmit="handleAdminLogin(event)">
+                <div class="form-group">
+                    <label for="adminUsername">Username</label>
+                    <input id="adminUsername" type="text" placeholder="Enter admin username" required>
+                </div>
+                <div class="form-group">
+                    <label for="adminPassword">Password</label>
+                    <input id="adminPassword" type="password" placeholder="Enter admin password" required>
+                </div>
+                <button type="submit" class="login-btn">Login</button>
+            </form>
+            <p style="text-align: center; margin-top: 12px; color: #666; font-size: 12px;">
+                <button onclick="backToQuizLogin()"
+                    style="background: none; border: none; color: #667eea; cursor: pointer; text-decoration: underline; font-weight: 700;">Back
+                    to Quiz</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="login-modal">
+        <div class="login-box">
+            <h2>Student Login</h2>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input id="username" type="text" placeholder="Enter your username" required>
+                </div>
+                <div class="form-group">
+                    <label for="useremail">Email</label>
+                    <input id="useremail" type="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="userdegree">Course</label>
+                    <select id="userdegree" required>
+                        <option value="" disabled selected>Select your course</option>
+                        <option value="BCA 1">BCA 1</option>
+                        <option value="BCA 2">BCA 2</option>
+                        <option value="BBA 1">BBA 1</option>
+                        <option value="BBA 2">BBA 2</option>
+                        <option value="BBA 3">BBA 3</option>
+                        <option value="MBA 1">MBA 1</option>
+                        <option value="MBA 2">MBA 2</option>
+                        <option value="MCA 1A">MCA 1A</option>
+                        <option value="MCA 1B">MCA 1B</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="login-btn">Start Quiz</button>
+            </form>
+        </div>
+    </div>
+
+    <header id="header">
+        <div>
+            <h1>Talent Tango Puzzle Master</h1>
+            <p>Mental Ability</p>
+        </div>
+        <button class="home-btn" onclick="goHome()">🏠 Home</button>
+    </header>
+
+    <div id="userPanel" class="user-info"
+        style="position: absolute; top: 100px; right: 20px; background: white; padding: 12px 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+        <p class="user-name" id="displayName">Student Name</p>
+        <div class="attempt-counter">
+            <p>Attempt: <span id="attemptCount">1</span></p>
+        </div>
+    </div>
+
+    <div id="quizContainer" class="container hidden">
+        <h2>Student Quiz</h2>
+        <p style="color: #666; margin-bottom: 20px;">Answer all questions and submit your responses.</p>
+        <div id="timerBox">Time Left: <span id="timer">45:00</span></div>
+
+        <form id="quizForm">
+            <div class="question">
+                <p>1. A train running at the speed of 60 km/hr crosses a pole in 9 seconds. What is the length of the
+                    train?</p>
+                <label><input type="radio" name="q1" value="120 metres"> 120 metres</label>
+                <label><input type="radio" name="q1" value="180 metres"> 180 metres</label>
+                <label><input type="radio" name="q1" value="324 metres"> 324 metres</label>
+                <label><input type="radio" name="q1" value="150 metres"> 150 metres</label>
+            </div>
+
+            <div class="question">
+                <p>2. You are running in a race. You overtake the person in second place. What position are you in
+                    now?<br><br><strong>_______</strong></p>
+                <input type="text" name="q2" placeholder="Enter your answer"
+                    style="width:220px; font-size:16px; padding:8px;">
+            </div>
+
+            <div class="question">
+                <p>3. The length of the bridge, which a train 130 metres long and travelling at 45 km/hr can cross in 30
+                    seconds, is:</p>
+                <label><input type="radio" name="q3" value="200 m"> 200 m</label>
+                <label><input type="radio" name="q3" value="225 m"> 225 m</label>
+                <label><input type="radio" name="q3" value="245 m"> 245 m</label>
+                <label><input type="radio" name="q3" value="250 m"> 250 m</label>
+            </div>
+
+            <div class="question">
+                <p>4. Two trains running in opposite directions cross a man standing on the platform in 27 seconds and
+                    17 seconds respectively and they cross each other in 23 seconds. The ratio of their speeds is:</p>
+                <label><input type="radio" name="q4" value="1 : 3"> 1 : 3</label>
+                <label><input type="radio" name="q4" value="3 : 2"> 3 : 2</label>
+                <label><input type="radio" name="q4" value="3 : 4"> 3 : 4</label>
+                <label><input type="radio" name="q4" value="None of these"> None of these</label>
+            </div>
+
+            <div class="question">
+                <p>5. In a special offer, 120 pens cost ₹160, but the shopkeeper says you can buy any number of pens in
+                    multiples or fractions of packs, the shopkeeper also says if you buy more than 100 pens you get 2
+                    free keychain, you want 108 pens, and you give him ₹175 to shopkeepers how much money will the
+                    shopkeeper return? <br><br><strong>_______</strong></p>
+                <input type="text" name="q5" placeholder="Enter your answer (Rs)"
+                    style="width:200px; font-size:16px; padding:8px;">
+            </div>
+
+            <div class="question">
+                <p>6. A father and son meet in a car accident.<br>
+                    The father dies instantly.<br>
+                    The son is taken to hospital.<br>
+                    The surgeon says, “I cannot operate. He is my son.”<br>
+                    How? <br><br><strong>_______</strong></p>
+                <input type="text" name="q6" placeholder="Enter your answer"
+                    style="width:220px; font-size:16px; padding:8px;">
+            </div>
+
+            <div class="question">
+                <p>7. A man walks 5 km toward south and then turns to the right. After walking 3 km he turns to the left
+                    and walks 5 km. Now in which direction is he from the starting place?</p>
+                <label><input type="radio" name="q7" value="West"> A) West</label>
+                <label><input type="radio" name="q7" value="South"> B) South</label>
+                <label><input type="radio" name="q7" value="North-East"> C) North-East</label>
+                <label><input type="radio" name="q7" value="South-West"> D) South-West</label>
+            </div>
+
+            <div class="question">
+                <p>8. Mr. Thomas invested an amount of Rs 13,900 divided in two different schemes A and B at the simple
+                    interest rate of 14% per annum and 11% per annum respectively. If the total amount of simple
+                    interest earned in 2 years be Rs 3508. What was the amount invested in scheme B?</p>
+                <label><input type="radio" name="q8" value="7500"> A) 7500</label>
+                <label><input type="radio" name="q8" value="6400"> B) 6400</label>
+                <label><input type="radio" name="q8" value="6500"> C) 6500</label>
+                <label><input type="radio" name="q8" value="7400"> D) 7400</label>
+            </div>
+
+            <div class="question">
+                <p>9. Simran has 4 Instagram accounts. Account 1: 1,000 followers, Account 2: 2,000 followers, Account
+                    3: 3,000 followers, Account 4: Unknown, but the average followers across all accounts is 2,000. How
+                    many followers does her 4th account have?</p>
+                <label><input type="radio" name="q9" value="1,000"> A) 1,000</label>
+                <label><input type="radio" name="q9" value="2,000"> B) 2,000</label>
+                <label><input type="radio" name="q9" value="3,000"> C) 3,000</label>
+                <label><input type="radio" name="q9" value="4,000"> D) 4,000</label>
+            </div>
+
+            <div class="question">
+                <p>10. GP Muthu posted on her status: “Put some money in a Dubakur bank scheme at 5% simple interest and
+                    after 2 years it became ₹5,500. How much did Muthu’s originally invest?</p>
+                <label><input type="radio" name="q10" value="1,000"> A) 1,000</label>
+                <label><input type="radio" name="q10" value="5,000"> B) 5,000</label>
+                <label><input type="radio" name="q10" value="3,000"> C) 3,000</label>
+                <label><input type="radio" name="q10" value="4,000"> D) 4,000</label>
+            </div>
+
+            <div class="question">
+                <p>11. Thalaivar and Andhavar started a business by investing money in the ratio 7 : 5. After one year,
+                    they earned a total profit of ₹12 crores. Find Thalaivar’s share of the profit.</p>
+                <label><input type="radio" name="q11" value="7 crores"> A) 7 crores</label>
+                <label><input type="radio" name="q11" value="5 crores"> B) 5 crores</label>
+                <label><input type="radio" name="q11" value="3 crores"> C) 3 crores</label>
+                <label><input type="radio" name="q11" value="4 crores"> D) 4 crores</label>
+            </div>
+
+            <div class="question">
+                <p>12. Salaries of Ravi and Sumit are in the ratio 2 : 3. If the salary of each is increased by Rs.
+                    4000, the new ratio becomes 40 : 57. What is Sumit's salary?</p>
+                <label><input type="radio" name="q12" value="34000"> A) 38000</label>
+                <label><input type="radio" name="q12" value="36000"> B) 36000</label>
+                <label><input type="radio" name="q12" value="34000"> C) 34000</label>
+                <label><input type="radio" name="q12" value="32000"> D) 32000</label>
+            </div>
+
+            <div class="question">
+                <p>13. “Star Like Little Sun Sky Sine” was coded as “fma zma ula yla jao ako”<br>
+                    “Moon Look Little Sine Glow” was coded as “bna yla gza pma fma”<br>
+                    “Sun Is Glow Make More Wonder“ was coded as “kja zla mza ula bna oba”<br>
+                    “Look Make Star Large Moon Sine” was coded as “ako gza yla lya mza pma”<br>
+                    Which among the following word is coded as ‘ako' in the given code language?</p>
+                <label><input type="radio" name="q13" value="Sun"> A) Sun</label>
+                <label><input type="radio" name="q13" value="Star"> B) Star</label>
+                <label><input type="radio" name="q13" value="Sine"> C) Sine</label>
+                <label><input type="radio" name="q13" value="Sky"> D) Sky</label>
+            </div>
+
+            <div class="question">
+                <p>14. In a certain coded language “solutions and new types“ written as “km ts gh st”<br>
+                    “new concepts and contents“ written as “km hl gh fk”<br>
+                    “keep contents and solutions “ written as “fk mk gh st”<br>
+                    “new types questions“ written as “km ts om” What is the code for “questions”?</p>
+                <label><input type="radio" name="q14" value="km"> A) km</label>
+                <label><input type="radio" name="q14" value="om"> B) om</label>
+                <label><input type="radio" name="q14" value="ts"> C) ts</label>
+                <label><input type="radio" name="q14" value="hl"> D) hl</label>
+            </div>
+
+            <div class="question">
+                <p>15. Among F, G, H, I, J and K. H is taller than only F and K and I is shorter than only J and G. If
+                    each of them has a different height who among them will be the third from top when they are arranged
+                    in descending order of their height?</p>
+                <label><input type="radio" name="q15" value="H"> A) H</label>
+                <label><input type="radio" name="q15" value="F"> B) F</label>
+                <label><input type="radio" name="q15" value="I"> C) I</label>
+                <label><input type="radio" name="q15" value="K"> D) K</label>
+            </div>
+
+            <div class="question">
+                <p>16. The Panchayat office of a koomapatti village is planning for next year’s water supply and school
+                    facilities. The current total population of the village is 5000. According to last year’s records,
+                    the male population increases by 5% per year and the female population increases by 3% per year. At
+                    the end of one year, the total population becomes 5202. Based on this information, find the present
+                    number of males and females in the village.</p>
+                <label><input type="radio" name="q16" value="2600,2400"> A) 2600, 2400</label>
+                <label><input type="radio" name="q16" value="2300, 2700"> B) 2300, 2700</label>
+                <label><input type="radio" name="q16" value="2500, 2500"> C) 2500, 2500</label>
+                <label><input type="radio" name="q16" value="2000, 3000"> D) 2000, 3000</label>
+            </div>
+
+            <div class="question">
+                <p>17. Rohit promised himself that he would spend only 30% of his monthly pocket money on buying
+                    diamonds in Free Fire. But when a limited-time legendary skin appeared, he added ₹85 extra to his
+                    purchase. Now, the total amount he spent became equal to 47% of his monthly pocket money. Find his
+                    total monthly pocket money</p>
+                <label><input type="radio" name="q17" value="200"> A) 200</label>
+                <label><input type="radio" name="q17" value="225"> B) 225</label>
+                <label><input type="radio" name="q17" value="500"> C) 500</label>
+                <label><input type="radio" name="q17" value="575"> D) 575</label>
+            </div>
+
+            <div class="question">
+                <p>18. In Dholakpur village, people have unusual names like Mother, Brother, Father, and Daughter. The
+                    following relationships are known:<br>
+                    Mother is the son of Brother.<br>
+                    Daughter is the husband of Brother.<br>
+                    Brother is the mother of Father.<br>
+                    Based on the above information, how is Mother related to Father?</p>
+                <label><input type="radio" name="q18" value="Mother"> A) Mother</label>
+                <label><input type="radio" name="q18" value="Wife"> B) Wife</label>
+                <label><input type="radio" name="q18" value="Sister"> C) Sister</label>
+                <label><input type="radio" name="q18" value="Brother"> D) Brother</label>
+            </div>
+
+            <div class="question">
+                <p>19. Find the odd one out:</p>
+                <label><input type="radio" name="q19" value="Mumbai"> A) Mumbai</label>
+                <label><input type="radio" name="q19" value="Chennai"> B) Chennai</label>
+                <label><input type="radio" name="q19" value="Kolkata"> C) Kolkata</label>
+                <label><input type="radio" name="q19" value="Lucknow"> D) Lucknow</label>
+            </div>
+
+            <div class="question">
+                <p>20. Identify the Lie:</p>
+                <label><input type="radio" name="q20"
+                        value="The Great Wall of China is visible from space with the naked eye."> A) The Great Wall of
+                    China is visible from space with the naked eye.</label>
+                <label><input type="radio" name="q20" value="Honey never spoils."> B) Honey never spoils.</label>
+                <label><input type="radio" name="q20" value="Octopuses have three hearts."> C) Octopuses have three
+                    hearts.</label>
+            </div>
+
+            <div class="question">
+                <p>21. 10 monkeys eat 10 bananas in 10 days. 100 monkeys eat 100 bananas in how many days?</p>
+                <label><input type="radio" name="q21" value="1 day"> A) 1 day</label>
+                <label><input type="radio" name="q21" value="5 days"> B) 5 days</label>
+                <label><input type="radio" name="q21" value="10 days"> C) 10 days</label>
+                <label><input type="radio" name="q21" value="100 days"> D) 100 days</label>
+            </div>
+
+            <div class="question">
+                <p>22. A monkey climbs a pole of height 30 metres. In the first minute, he climbs 15 metres, but in the
+                    second minute he slips down 12 metres. The process continues until he reaches the top of the pole.
+                    Find the time required to reach the top of the pole.</p>
+                <label><input type="radio" name="q22" value="9 minutes"> A) 9 minutes</label>
+                <label><input type="radio" name="q22" value="11 minutes"> B) 11 minutes</label>
+                <label><input type="radio" name="q22" value="13 minutes"> C) 13 minutes</label>
+                <label><input type="radio" name="q22" value="15 minutes"> D) 15 minutes</label>
+            </div>
+
+            <div class="question">
+                <p>23. Three bells ring at intervals of 4 minutes, 7 minutes, and 14 minutes respectively. All three
+                    bells ring together at 6:00 AM. When will they ring together again?</p>
+                <label><input type="radio" name="q23" value="6:21 AM"> A) 6:21 AM</label>
+                <label><input type="radio" name="q23" value="6:24 AM"> B) 6:24 AM</label>
+                <label><input type="radio" name="q23" value="6:28 AM"> C) 6:28 AM</label>
+                <label><input type="radio" name="q23" value="6:32 AM"> D) 6:32 AM</label>
+            </div>
+
+            <div class="question">
+                <p>24. Identify the Lie:</p>
+                <label><input type="radio" name="q24" value="Water expands when it freezes."> A) Water expands when it
+                    freezes.</label>
+                <label><input type="radio" name="q24" value="Lightning never strikes the same place twice."> B)
+                    Lightning never strikes the same place twice.</label>
+                <label><input type="radio" name="q24" value="Sound travels faster in water than in air."> C) Sound
+                    travels faster in water than in air.</label>
+            </div>
+
+            <div class="question">
+                <p>25. True or False Challenge: Humans and giraffes have the same number of neck bones.</p>
+                <label><input type="radio" name="q25" value="True"> A) True</label>
+                <label><input type="radio" name="q25" value="False"> B) False</label>
+            </div>
+
+            <div class="question">
+                <p>26. Complete the Proverb: Don’t count your chickens __.</p>
+                <label><input type="radio" name="q26" value="before they grow"> A) before they grow</label>
+                <label><input type="radio" name="q26" value="before they hatch"> B) before they hatch</label>
+                <label><input type="radio" name="q26" value="before they fly"> C) before they fly</label>
+                <label><input type="radio" name="q26" value="before they eat"> D) before they eat</label>
+            </div>
+
+            <div class="question">
+                <p>27. A farmer had 10 sheep in a field. All but 4 died. How many sheep are still alive?</p>
+                <label><input type="radio" name="q27" value="4"> A) 4</label>
+                <label><input type="radio" name="q27" value="6"> B) 6</label>
+                <label><input type="radio" name="q27" value="10"> C) 10</label>
+                <label><input type="radio" name="q27" value="0"> D) 0</label>
+            </div>
+
+            <div class="question">
+                <p>28. Which sentence uses every letter of the English alphabet?</p>
+                <label><input type="radio" name="q28" value="The quick brown fox jumps over the lazy dog."> A) The quick
+                    brown fox jumps over the lazy dog.</label>
+                <label><input type="radio" name="q28" value="Birds fly in the blue sky."> B) Birds fly in the blue
+                    sky.</label>
+                <label><input type="radio" name="q28" value="Reading improves knowledge."> C) Reading improves
+                    knowledge.</label>
+                <label><input type="radio" name="q28" value="Time and tide wait for none."> D) Time and tide wait for
+                    none.</label>
+            </div>
+
+            <div class="question">
+                <p>29. In KGF Colony, Rocky Bhai owns a farm that has only horses and hens. One day, he counted a total
+                    of 20 heads and 56 legs on his farm. How many horses and how many hens are there in the farm?</p>
+                <label><input type="radio" name="q29" value="6 horses, 14 hens"> A) 6 horses, 14 hens</label>
+                <label><input type="radio" name="q29" value="8 horses, 12 hens"> B) 8 horses, 12 hens</label>
+                <label><input type="radio" name="q29" value="10 horses, 10 hens"> C) 10 horses, 10 hens</label>
+                <label><input type="radio" name="q29" value="12 horses, 8 hens"> D) 12 horses, 8 hens</label>
+            </div>
+
+            <div class="question">
+                <p>30. A person who lives alone and avoids other people:</p>
+                <label><input type="radio" name="q30" value="Introvert"> A) Introvert</label>
+                <label><input type="radio" name="q30" value="Recluse"> B) Recluse</label>
+                <label><input type="radio" name="q30" value="Optimist"> C) Optimist</label>
+                <label><input type="radio" name="q30" value="Nomad"> D) Nomad</label>
+            </div>
+
+            <div class="question">
+                <p>31. What does “once in a blue moon” mean?</p>
+                <label><input type="radio" name="q31" value="Every night"> A) Every night</label>
+                <label><input type="radio" name="q31" value="Very rarely"> B) Very rarely</label>
+                <label><input type="radio" name="q31" value="Every month"> C) Every month</label>
+                <label><input type="radio" name="q31" value="Every year"> D) Every year</label>
+            </div>
+
+            <div class="question">
+                <p>32. What does “Touch grass” mean?</p>
+                <label><input type="radio" name="q32" value="Go outside and take a break from screens"> A) Go outside
+                    and take a break from screens</label>
+                <label><input type="radio" name="q32" value="Play football"> B) Play football</label>
+                <label><input type="radio" name="q32" value="Study harder"> C) Study harder</label>
+                <label><input type="radio" name="q32" value="Clean the garden"> D) Clean the garden</label>
+            </div>
+
+            <div class="question">
+                <p>33. A car was stolen at 4:00 am, and the thief drives it north at a speed of 50 km/h. At 4:30 am, the
+                    thief was spotted, and the police jeep started chasing in the north direction at a speed of 60 km/h.
+                    At what time will the jeep overtake the car?</p>
+                <label><input type="radio" name="q33" value="6:00 am"> A) 6:00 am</label>
+                <label><input type="radio" name="q33" value="7:00 am"> B) 7:00 am</label>
+                <label><input type="radio" name="q33" value="7:30 am"> C) 7:30 am</label>
+                <label><input type="radio" name="q33" value="6:30 am"> D) 6:30 am</label>
+            </div>
+
+            <div class="question">
+                <p>34. <strong>Statement:</strong> Raj is an average student. Once his father said that if he puts in
+                    hard work, he will definitely crack the IIT entrance exam.<br>
+                    <strong>Assumptions:</strong><br>
+                    I) Raj is capable of cracking the IIT exam.<br>
+                    II) Raj will give up IIT preparation because it is a tough exam for average students.
+                </p>
+                <label><input type="radio" name="q34" value="Only Assumption (I) is implicit"> A) Only Assumption (I) is
+                    implicit</label>
+                <label><input type="radio" name="q34" value="Only Assumption (II) is implicit"> B) Only Assumption (II)
+                    is implicit</label>
+                <label><input type="radio" name="q34" value="Either Assumption (I) or (II) is implicit"> C) Either
+                    Assumption (I) or (II) is implicit</label>
+                <label><input type="radio" name="q34" value="Neither Assumption (I) nor (II) is implicit"> D) Neither
+                    Assumption (I) nor (II) is implicit</label>
+            </div>
+
+            <div class="question">
+                <p>35. Watermelon Star Rocked Housemates Shocked: Inside the Bigg Boss house, during a heated argument,
+                    Dr Divakar suddenly drops the bomb: “Listen everyone! My mom gave birth to two sons on the same day,
+                    same year, same time… but they are NOT twins! How is it possible?? <br><br><strong>_______</strong>
+                </p>
+                <input type="text" name="q35" placeholder="Enter your answer"
+                    style="width:220px; font-size:16px; padding:8px;">
+            </div>
+
+            <button type="submit" class="submit-btn">Submit Answers</button>
+        </form>
+    </div>
+
+    <!-- Response Details Modal -->
+    <div id="responseModal" class="response-modal">
+        <div class="response-panel">
+            <span class="response-close" onclick="closeResponseModal()">&times;</span>
+            <div id="responseContent"></div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="adminModal" class="admin-modal">
+        <div class="admin-panel">
+            <span class="admin-close" onclick="closeAdminPanelLogout()">&times;</span>
+            <h2>📊 Admin Dashboard - Student Results</h2>
+            <div style="display: flex; gap: 10px; margin-bottom: 16px;">
+                <button onclick="clearAllResults()"
+                    style="background: #ef4444; color: white; padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">🗑️
+                    Clear Results</button>
+                <button onclick="clearAllData()"
+                    style="background: #8b5cf6; color: white; padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700;">💥
+                    Clear All Data</button>
+                <button onclick="logoutAdmin()"
+                    style="background: #666; color: white; padding: 10px 16px; border: none; border-radius: 6px; cursor: pointer; font-weight: 700; margin-left: auto;">🔓
+                    Logout</button>
+            </div>
+            <div id="adminContent"></div>
+        </div>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="resultModal" class="result-modal">
+        <div class="result-box">
+            <h2>Quiz Completed! 🎉</h2>
+            <p>Great effort! Here are your results:</p>
+            <div class="score" id="scoreDisplay">0/3</div>
+            <p id="resultMessage"></p>
+            <div class="result-actions">
+                <!-- Retry Quiz button removed: reattempt not allowed after completion -->
+                <button class="home-result-btn" onclick="goHome()">Go to Home</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz Configuration
+        const TOTAL_MINUTES = 45;
+        let timeLeft = TOTAL_MINUTES * 60;
+        let timerInterval;
+        let userLoggedIn = false;
+        let currentUser = null;
+        let userAttempt = 1;
+        let studentAnswers = [];
+        let adminAuthenticated = false;
+
+        // Answer Key
+        const answers = {
+            q1: '150 metres',
+            q2: 'second place',
+            q3: '245 m',
+            q4: '3 : 2',
+            q5: '31',
+            q6: 'The surgeon is his mother',
+            q7: 'South-West',
+            q8: '7500',
+            q9: '2,000',
+            q10: '5,000',
+            q11: '7 crores',
+            q12: '34000',
+            q13: 'Star',
+            q14: 'om',
+            q15: 'I',
+            q16: '2600,2400',
+            q17: '500',
+            q18: 'Brother',
+            q19: 'Lucknow',
+            q20: 'The Great Wall of China is visible from space with the naked eye.',
+            q21: '10 days',
+            q22: '11 minutes',
+            q23: '6:28 AM',
+            q24: 'Lightning never strikes the same place twice.',
+            q25: 'True',
+            q26: 'before they hatch',
+            q27: '4',
+            q28: 'The quick brown fox jumps over the lazy dog.',
+            q29: '8 horses, 12 hens',
+            q30: 'Recluse',
+            q31: 'Very rarely',
+            q32: 'Go outside and take a break from screens',
+            q33: '7:00 am',
+            q34: 'Only Assumption (I) is implicit',
+            q35: ['triplets', '3 children', 'more than 2 children']
+        };
+
+        // Initialize Application
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStoredData();
+            checkAdminAccess();
+        });
+
+        function loadStoredData() {
+            const storedAttempt = localStorage.getItem('quizAttempt');
+            if (storedAttempt) {
+                userAttempt = parseInt(storedAttempt);
+            }
+            const storedAnswers = localStorage.getItem('studentAnswersData');
+            if (storedAnswers) {
+                studentAnswers = JSON.parse(storedAnswers);
+            }
+        }
+
+        function checkAdminAccess() {
+            if (window.location.hash === '#admin') {
+                showAdminLogin();
+            } else {
+                showWelcomePage();
+            }
+        }
+
+        // Navigation & Display Functions
+        function showWelcomePage() {
+            hideAllModals();
+            document.getElementById('welcomePage').classList.remove('hidden');
+            document.getElementById('header').classList.add('hidden');
+            document.getElementById('userPanel').classList.add('hidden');
+            document.getElementById('quizContainer').classList.add('hidden');
+        }
+
+        function showStudentLogin() {
+            document.getElementById('loginModal').classList.add('show');
+        }
+
+        function hideAllModals() {
+            const modals = document.querySelectorAll('.login-modal, .result-modal, .admin-modal, .response-modal');
+            modals.forEach(m => m.classList.remove('show'));
+        }
+
+        function goHome() {
+            if (userLoggedIn) {
+                if (confirm('Leave the quiz? Your progress will be lost.')) {
+                    location.reload();
+                }
+            } else {
+                location.reload();
+            }
+        }
+
+        // Timer Logic
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    alert('Time is up!');
+                    submitQuiz();
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            const display = minutes + ":" + (seconds < 10 ? '0' : '') + seconds;
+            document.getElementById('timer').textContent = display;
+            if (timeLeft < 300) { // Red timer if less than 5 mins
+                document.getElementById('timerBox').style.color = '#ef4444';
+                document.getElementById('timerBox').style.borderColor = '#ef4444';
+            }
+        }
+
+        // Authentication Logic
+        function handleLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('useremail').value.trim();
+            const course = document.getElementById('userdegree').value;
+
+            if (!username || !email || !course) {
+                alert('Please fill all fields');
+                return;
+            }
+
+            currentUser = { name: username, email: email, course: course };
+            document.getElementById('displayName').textContent = username;
+            document.getElementById('attemptCount').textContent = userAttempt;
+
+            // Show Instruction Modal
+            document.getElementById('loginModal').classList.remove('show');
+            document.getElementById('instructionModal').classList.add('show');
+
+            // Wait 5 seconds then start quiz
+            setTimeout(() => {
+                document.getElementById('instructionModal').classList.remove('show');
+                startQuiz();
+            }, 5000);
+        }
+
+        function shuffleQuestions() {
+            const form = document.getElementById('quizForm');
+            const questions = Array.from(form.querySelectorAll('.question'));
+            const submitBtn = form.querySelector('.submit-btn');
+
+            // Fisher-Yates Shuffle
+            for (let i = questions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [questions[i], questions[j]] = [questions[j], questions[i]];
+            }
+
+            // Re-append to form and visually re-number
+            questions.forEach((q, index) => {
+                form.insertBefore(q, submitBtn);
+                const p = q.querySelector('p');
+                let text = p.innerHTML;
+                // Remove hardcoded numbers at the start (e.g., "1. ", "34. ")
+                text = text.replace(/^\s*\d+[\.\)]*[\s\.]*/, '');
+                p.innerHTML = (index + 1) + ". " + text;
+            });
+        }
+
+        function startQuiz() {
+            shuffleQuestions();
+            userLoggedIn = true;
+            document.getElementById('welcomePage').classList.add('hidden');
+            document.getElementById('header').classList.remove('hidden');
+            document.getElementById('userPanel').classList.remove('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            startTimer();
+        }
+
+        // Admin Panel Logic
+        function showAdminLogin() {
+            hideAllModals();
+            document.getElementById('adminLoginModal').classList.add('show');
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const user = document.getElementById('adminUsername').value;
+            const pass = document.getElementById('adminPassword').value;
+
+            if (user === 'vishnu@sunstone' && pass === 'iyvan') {
+                adminAuthenticated = true;
+                document.getElementById('adminLoginModal').classList.remove('show');
+                openAdminDashboard();
+            } else {
+                alert('Invalid Credentials');
+            }
+        }
+
+        function backToQuizLogin() {
+            document.getElementById('adminLoginModal').classList.remove('show');
+            showWelcomePage();
+        }
+
+        function openAdminDashboard() {
+            if (!adminAuthenticated) return;
+            const adminContent = document.getElementById('adminContent');
+
+            if (studentAnswers.length === 0) {
+                adminContent.innerHTML = '<div class="admin-no-data">No results yet.</div>';
+            } else {
+                let html = '<table class="admin-table"><thead><tr><th>Name</th><th>Course</th><th>Attempt</th><th>Score</th><th>Date</th><th>Action</th></tr></thead><tbody>';
+                studentAnswers.forEach((res, index) => {
+                    html += '<tr><td>' + res.name + '</td><td>' + res.course + '</td><td>' + res.attempt + '</td><td>' + res.finalScore + '/' + res.total + '</td><td>' + res.timestamp + '</td><td><button class="response-btn" onclick="viewResponse(' + index + ')">View Details</button></td></tr>';
+                });
+                html += '</tbody></table>';
+                adminContent.innerHTML = html;
+            }
+            document.getElementById('adminModal').classList.add('show');
+        }
+
+        function viewResponse(index) {
+            const res = studentAnswers[index];
+            const content = document.getElementById('responseContent');
+            const questions = document.querySelectorAll('.question');
+
+            let correctCount = 0;
+            let wrongCount = 0;
+            let unansweredCount = 0;
+
+            let detailsHtml = '';
+            for (let i = 0; i < questions.length; i++) {
+                const qInput = questions[i].querySelector('input[name^="q"]');
+                const qKey = qInput ? qInput.getAttribute('name') : ('q' + (i + 1));
+                const qText = questions[i].querySelector('p').innerHTML;
+                const userAns = res.userAnswers[qKey] || '';
+                const correctAns = answers[qKey];
+
+                let isCorrect = false;
+                if (Array.isArray(correctAns)) {
+                    isCorrect = correctAns.some(ans => userAns.toLowerCase() === ans.toLowerCase());
+                } else {
+                    isCorrect = userAns.toLowerCase() === (correctAns || '').toLowerCase();
+                }
+
+                if (userAns === '') {
+                    unansweredCount++;
+                } else if (isCorrect) {
+                    correctCount++;
+                } else {
+                    wrongCount++;
+                }
+
+                detailsHtml += `
+                    <div class="question-analysis ${isCorrect ? 'correct' : 'wrong'}">
+                        <h3>Question ${i + 1}</h3>
+                        <p class="question-text"><strong>Q:</strong> ${qText}</p>
+                        <p><strong>Your Answer:</strong> ${userAns || '<span style="color:#666;font-style:italic;">Not Answered</span>'}</p>
+                        <p><strong>Status:</strong> <span class="${isCorrect ? 'answer-correct' : 'answer-wrong'}">${isCorrect ? 'Correct ✓' : 'Incorrect ✗'}</span></p>
+                        ${!isCorrect ? `<p><strong>Correct Answer:</strong> ${Array.isArray(correctAns) ? correctAns.join(' OR ') : correctAns}</p>` : ''}
+                    </div>
+                `;
+            }
+
+            let html = `
+                <div class="response-header">
+                    <h2>Student: ${res.name}</h2>
+                    <div class="student-info-box">
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                            <p><strong>Email:</strong> ${res.email}</p>
+                            <p><strong>Course:</strong> ${res.course}</p>
+                            <p><strong>Final Score:</strong> ${res.finalScore}/${res.total}</p>
+                            <p><strong>Penalty Applied:</strong> ${res.penalty}</p>
+                        </div>
+                        <div class="stats-summary" style="margin-top:15px; display:flex; gap:20px; padding:10px; background:#f8fafc; border-radius:8px; border:1px solid #e2e8f0;">
+                            <div style="color:#059669;"><strong>Correct:</strong> ${correctCount}</div>
+                            <div style="color:#dc2626;"><strong>Incorrect:</strong> ${wrongCount}</div>
+                            <div style="color:#64748b;"><strong>Unanswered:</strong> ${unansweredCount}</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="response-body">
+                    ${detailsHtml}
+                </div>
+                <div class="response-footer">
+                    <button class="close-response-btn" onclick="closeResponseModal()">Close Details</button>
+                </div>
+            `;
+
+            content.innerHTML = html;
+            document.getElementById('responseModal').classList.add('show');
+        }
+
+        function closeResponseModal() {
+            document.getElementById('responseModal').classList.remove('show');
+        }
+
+        function closeAdminPanelLogout() {
+            adminAuthenticated = false;
+            document.getElementById('adminModal').classList.remove('show');
+        }
+
+        function logoutAdmin() {
+            adminAuthenticated = false;
+            location.reload();
+        }
+
+        function clearAllResults() {
+            if (confirm('Clear all student results?')) {
+                studentAnswers = [];
+                localStorage.setItem('studentAnswersData', JSON.stringify(studentAnswers));
+                openAdminDashboard();
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('WARNING: This will clear EVERYTHING. Proceed?')) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+
+        // Quiz Submission Logic
+        document.getElementById('quizForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            submitQuiz();
+        });
+
+        function submitQuiz() {
+            if (!userLoggedIn) return;
+            clearInterval(timerInterval);
+
+            const form = document.getElementById('quizForm');
+            const formData = new FormData(form);
+            const userAnswers = {};
+            let baseScore = 0;
+            let incorrectCount = 0;
+
+            const questionElements = document.querySelectorAll('.question');
+            const totalQuestions = questionElements.length;
+
+            for (let i = 1; i <= totalQuestions; i++) {
+                const qKey = 'q' + i;
+                let val = (formData.get(qKey) || '').trim();
+                userAnswers[qKey] = val;
+
+                const correctAns = answers[qKey];
+                let isCorrect = false;
+
+                if (Array.isArray(correctAns)) {
+                    isCorrect = correctAns.some(ans => val.toLowerCase() === ans.toLowerCase());
+                } else {
+                    isCorrect = val.toLowerCase() === (correctAns || '').toLowerCase();
+                }
+
+                if (isCorrect) {
+                    baseScore++;
+                } else if (val !== '') {
+                    incorrectCount++;
+                }
+            }
+
+            const penalty = Math.floor(incorrectCount / 4) * 0.5;
+            const finalScore = Math.max(0, baseScore - penalty);
+
+            const attemptData = {
+                name: currentUser.name,
+                email: currentUser.email,
+                course: currentUser.course,
+                attempt: userAttempt,
+                userAnswers: userAnswers,
+                baseScore: baseScore,
+                penalty: penalty,
+                finalScore: finalScore,
+                total: totalQuestions,
+                timestamp: new Date().toLocaleString()
+            };
+
+            studentAnswers.push(attemptData);
+            localStorage.setItem('studentAnswersData', JSON.stringify(studentAnswers));
+
+            userAttempt++;
+            localStorage.setItem('quizAttempt', userAttempt);
+
+            showResults(finalScore, totalQuestions);
+        }
+
+        function showResults(score, total) {
+            userLoggedIn = false;
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('scoreDisplay').textContent = score + "/" + total;
+
+            const percentage = (score / total) * 100;
+            let message = "";
+            if (percentage >= 80) message = "Excellent! You are a Puzzle Master!";
+            else if (percentage >= 50) message = "Well done! You qualified.";
+            else message = "Good effort! Keep practicing to improve your skills.";
+
+            document.getElementById('resultMessage').textContent = message;
+            document.getElementById('resultModal').classList.add('show');
+        }
+
+        // Anti-Cheating Measures
+        document.addEventListener('copy', function (e) {
+            if (userLoggedIn && !document.getElementById('resultModal').classList.contains('show')) {
+                alert('Copying is not allowed during the test!');
+                submitQuiz();
+            }
+        });
+
+        window.addEventListener('resize', function () {
+            if (userLoggedIn && !document.getElementById('resultModal').classList.contains('show')) {
+                if (window.innerWidth < 900 || window.innerHeight < 600) {
+                    alert('Window resized. Auto-submitting quiz for security.');
+                    submitQuiz();
+                }
+            }
+        });
+
+        window.addEventListener('blur', function () {
+            if (userLoggedIn && !document.getElementById('resultModal').classList.contains('show')) {
+                alert('Window focus lost. Auto-submitting quiz.');
+                submitQuiz();
+            }
+        });
+    </script>
+</body>
+
+</html>
